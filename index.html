@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Encrypted</title>
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- App styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <i class="fa-solid fa-lock"></i>
+      <span>Encrypted</span>
+    </div>
+
+    <div class="global-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="globalSearch" type="text" placeholder="Search or start new chat">
+
+    </div>
+    <button id="theme-toggle" class="theme-toggle">🌙</button>
+  </header>
+
+  <!-- Main 3-column layout -->
+  <main class="layout">
+    <!-- Left: Friends & Requests -->
+    <aside class="left-panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="friends">Friends</button>
+        <button class="tab" data-tab="requests">Requests</button>
+      </div>
+
+      <!-- Friends list -->
+      <div id="friendsTab" class="tab-content active">
+        <ul id="friendsList" class="people"></ul>
+        <div class="bulk-actions">
+          <button id="addDummyFriend" class="btn ghost">+ Add dummy friend</button>
+        </div>
+      </div>
+
+      <!-- Requests list -->
+      <div id="requestsTab" class="tab-content">
+        <ul id="requestsList" class="people"></ul>
+        
+      </div>
+    </aside>
+
+    <!-- Middle: Chat -->
+    <section class="chat-panel">
+      <header class="chat-header">
+        <div class="chat-peer">
+          <img id="chatAvatar" class="avatar" alt="">
+          <div>
+            <div id="chatName" class="peer-name">Select a friend</div>
+            <div id="chatStatus" class="peer-status">—</div>
+          </div>
+        </div>
+        <button class="icon-btn"><i class="fa-solid fa-ellipsis"></i></button>
+      </header>
+
+      <div id="messages" class="messages">
+        <div class="placeholder">
+          <i class="fa-regular fa-message"></i>
+          <p>Select a friend to start chatting</p>
+        </div>
+      </div>
+
+      <form id="composer" class="composer" autocomplete="off">
+        <button type="button" class="icon-btn" title="Emoji" id="emojiBtn">
+          <i class="fa-regular fa-face-smile"></i>
+        </button>
+        <input id="messageInput" type="text" placeholder="Type a message">
+        <button id="sendBtn" class="icon-btn primary" title="Send">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
+    </section>
+
+    <!-- Right: Location -->
+    <aside class="right-panel">
+      <div class="card-actions">
+        <button id="useMyLocation" class="card-btn">
+          <i class="fa-solid fa-location-dot"></i>
+          <span>Use my location</span>
+        </button>
+
+        <div class="card-input">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input id="locationSearch" type="text" placeholder="Search location">
+          <button id="goLocation" class="go-btn">Go</button>
+        </div>
+      </div>
+      
+
+      <div id="map" class="map"></div>
+    </aside>
+  </main>
+    <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="setActive(this, 'Updates')">
+      <i class="fas fa-bullhorn"></i>
+      <span>Updates</span>
+    </div>
+    <div class="nav-item" onclick="setActive(this, 'Calls')">
+      <i class="fas fa-phone"></i>
+      <span>Calls</span>
+    </div>
+    <div class="nav-item" onclick="setActive(this, 'Communities')">
+      <i class="fas fa-users"></i>
+      <span>Communities</span>
+    </div>
+    <div class="nav-item" onclick="setActive(this, 'Chats')">
+      <i class="fas fa-comment-dots"></i>
+      <span>Chats</span>
+    </div>
+    <div class="nav-item" onclick="setActive(this, 'Settings')">
+      <i class="fas fa-cog"></i>
+      <span>Settings</span>
+    </div>
+  </div>
+  <div id="updatesView" class="view hidden">
+  <h2>Updates</h2>
+  <ul class="updates-list">
+    <li>
+      <img src="https://i.pravatar.cc/100?img=8" class="avatar">
+      <div class="meta">
+        <div class="name">Sneha</div>
+        <div class="status">Posted a new story 2h ago</div>
+      </div>
+    </li>
+    <li>
+      <img src="https://i.pravatar.cc/100?img=15" class="avatar">
+      <div class="meta">
+        <div class="name">Arjun</div>
+        <div class="status">Shared a status update 5h ago</div>
+      </div>
+    </li>
+    <li>
+      <img src="https://i.pravatar.cc/100?img=20" class="avatar">
+      <div class="meta">
+        <div class="name">Kavya</div>
+        <div class="status">Added to story yesterday</div>
+      </div>
+    </li>
+  </ul>
+</div>
+
+<!-- Calls View -->
+<div id="callsView" class="view hidden">
+  <h2>Calls</h2>
+  <ul class="calls-list">
+    <li>
+      <img src="https://i.pravatar.cc/100?img=32" class="avatar">
+      <div class="meta">
+        <div class="name">Rahul</div>
+        <div class="status">Incoming call • Yesterday</div>
+      </div>
+      <i class="fa-solid fa-phone text-green"></i>
+    </li>
+    <li>
+      <img src="https://i.pravatar.cc/100?img=42" class="avatar">
+      <div class="meta">
+        <div class="name">Meera</div>
+        <div class="status">Missed call • 2 days ago</div>
+      </div>
+      <i class="fa-solid fa-phone-slash text-red"></i>
+    </li>
+    <li>
+      <img src="https://i.pravatar.cc/100?img=55" class="avatar">
+      <div class="meta">
+        <div class="name">Ravi</div>
+        <div class="status">Outgoing call • Last week</div>
+      </div>
+      <i class="fa-solid fa-phone text-blue"></i>
+    </li>
+  </ul>
+</div>
+
+<!-- Communities View -->
+<div id="communitiesView" class="view hidden">
+  <h2>Communities</h2>
+  <ul class="communities-list">
+    <li>
+      <i class="fa-solid fa-users community-icon"></i>
+      <div class="meta">
+        <div class="name">Work Project Team</div>
+        <div class="status">23 members • Last active 5m ago</div>
+      </div>
+    </li>
+    <li>
+      <i class="fa-solid fa-graduation-cap community-icon"></i>
+      <div class="meta">
+        <div class="name">College Friends</div>
+        <div class="status">12 members • New post today</div>
+      </div>
+    </li>
+    <li>
+      <i class="fa-solid fa-gamepad community-icon"></i>
+      <div class="meta">
+        <div class="name">Gamers Group</div>
+        <div class="status">50 members • Active now</div>
+      </div>
+    </li>
+  </ul>
+</div>
+
+  <script>
+    function setActive(element, section) {
+      document.querySelectorAll('.bottom-nav .nav-item').forEach(item => {
+        item.classList.remove('active');
+      });
+      element.classList.add('active');
+      console.log("Switched to:", section);
+    }
+  </script>
+
+
+
+  <!-- Leaflet -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- App logic -->
+  <script src="app.js"></script>
+</body>
+</html> 
